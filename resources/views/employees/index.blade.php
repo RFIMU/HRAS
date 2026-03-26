@@ -1,3 +1,4 @@
+{{-- resources/views/employees/index.blade.php --}}
 <x-app-layout>
     <div class="max-w-7xl mx-auto py-10 px-4">
         {{-- Header --}}
@@ -60,8 +61,8 @@
             @forelse($employees as $emp)
                 @php
                     $photoUrl = $emp->image_path ? asset('storage/'.$emp->image_path) : '';
-                    // NOTE: still using qr_code_path column, but it now stores BARCODE image path
                     $barcodeUrl = $emp->qr_code_path ? asset('storage/'.$emp->qr_code_path) : '';
+                    $status = $emp->employment_status ?? 'JO';
                 @endphp
 
                 <div class="employee-card group relative bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition p-6"
@@ -76,6 +77,7 @@
                                 data-id="{{ $emp->id }}"
                                 data-full-name="{{ $emp->full_name }}"
                                 data-office-name="{{ $emp->office_name }}"
+                                data-employment-status="{{ $status }}"
                                 data-photo="{{ $photoUrl }}">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5h2m-1 0v14m7-10l-3-3m3 3l-3 3M6 9l3-3m-3 3l3 3"></path>
@@ -114,6 +116,12 @@
                         <div class="flex-1 min-w-0">
                             <h3 class="font-bold text-gray-900 text-lg truncate emp-name">{{ $emp->full_name }}</h3>
                             <div class="text-indigo-600 font-medium emp-office">{{ $emp->office_name }}</div>
+
+                            {{-- ✅ Employment Status Badge --}}
+                            <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 emp-status-badge">
+                                {{ $status }}
+                            </div>
+
                             <div class="text-sm text-gray-500 mt-1">{{ $emp->created_at->format('M d, Y') }}</div>
                         </div>
                     </div>
@@ -144,6 +152,7 @@
                                 class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 js-view"
                                 data-full-name="{{ $emp->full_name }}"
                                 data-office-name="{{ $emp->office_name }}"
+                                data-employment-status="{{ $status }}"
                                 data-employee-code="{{ $emp->employee_code }}"
                                 data-added="{{ $emp->created_at->format('M d, Y') }}"
                                 data-photo="{{ $photoUrl }}"
@@ -169,6 +178,7 @@
                                         class="flex-1 px-4 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition flex items-center justify-center gap-2 js-print"
                                         data-full-name="{{ $emp->full_name }}"
                                         data-office-name="{{ $emp->office_name }}"
+                                        data-employment-status="{{ $status }}"
                                         data-employee-code="{{ $emp->employee_code }}"
                                         data-qr="{{ $barcodeUrl }}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,6 +230,7 @@
                         <div class="flex-1">
                             <h3 class="font-bold text-gray-900 text-xl" id="mName"></h3>
                             <div class="text-indigo-600 font-medium" id="mOffice"></div>
+                            <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200" id="mStatus"></div>
                             <div class="text-sm text-gray-500 mt-1">Added: <span id="mAdded"></span></div>
                         </div>
                         <button class="p-2 hover:bg-gray-100 rounded-lg transition" id="modalCloseBtn" type="button">
@@ -295,6 +306,19 @@
                             <input type="text" id="addOfficeName" name="office_name"
                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                                    placeholder="e.g., ORD / RFIMU" required>
+                        </div>
+
+                        {{-- ✅ NEW: Employment Status --}}
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Employment Status</label>
+                            <select id="addEmploymentStatus" name="employment_status"
+                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 bg-white"
+                                    required>
+                                <option value="" disabled selected>Select status</option>
+                                <option value="PERMANENT">Permanent</option>
+                                <option value="JO">Job Order (JO)</option>
+                                <option value="COS">Contract of Service (COS)</option>
+                            </select>
                         </div>
                     </div>
 
@@ -373,6 +397,18 @@
                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                                    required>
                         </div>
+
+                        {{-- ✅ NEW: Employment Status --}}
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Employment Status</label>
+                            <select id="editEmploymentStatus" name="employment_status"
+                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 bg-white"
+                                    required>
+                                <option value="PERMANENT">Permanent</option>
+                                <option value="JO">Job Order (JO)</option>
+                                <option value="COS">Contract of Service (COS)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
@@ -431,6 +467,10 @@
       const totalCount = document.getElementById('totalCount');
       const noResults = document.getElementById('noResults');
 
+      // Add/Edit status fields
+      const addEmploymentStatus = document.getElementById('addEmploymentStatus');
+      const editEmploymentStatus = document.getElementById('editEmploymentStatus');
+
       function escapeHtml(str) {
         return (str || '').replace(/[&<>"']/g, m => ({
           '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
@@ -476,9 +516,10 @@
       const mNoPhoto = document.getElementById('mNoPhoto');
       const mName = document.getElementById('mName');
       const mOffice = document.getElementById('mOffice');
+      const mStatus = document.getElementById('mStatus');
       const mAdded = document.getElementById('mAdded');
       const mCode = document.getElementById('mCode');
-      const mQR = document.getElementById('mQR'); // barcode image still uses this id
+      const mQR = document.getElementById('mQR');
       const mNoQR = document.getElementById('mNoQR');
       const mDownload = document.getElementById('mDownload');
       const mPrint = document.getElementById('mPrint');
@@ -486,6 +527,7 @@
       function openModal(data) {
         mName.textContent = data.fullName || 'Employee';
         mOffice.textContent = data.officeName || '';
+        mStatus.textContent = data.employmentStatus || 'JO';
         mAdded.textContent = data.added || '';
         mCode.textContent = data.employeeCode || '';
 
@@ -510,6 +552,7 @@
           mPrint.onclick = () => printCode({
             fullName: data.fullName,
             officeName: data.officeName,
+            employmentStatus: data.employmentStatus,
             employeeCode: data.employeeCode,
             img: data.qr
           });
@@ -570,6 +613,9 @@
         <div class="label">Office / Unit</div>
         <div class="value">${escapeHtml(data.officeName || 'N/A')}</div>
 
+        <div class="label">Employment Status</div>
+        <div class="value">${escapeHtml(data.employmentStatus || 'JO')}</div>
+
         <div class="label">Employee Code</div>
         <div class="code">${escapeHtml(data.employeeCode || 'N/A')}</div>
       </div>
@@ -588,7 +634,7 @@
         w.document.close();
       }
 
-      // Add modal
+      // Add modal controls
       const openAddModalBtn = document.getElementById('openAddModalBtn');
       const openAddModalBtn2 = document.getElementById('openAddModalBtn2');
       const addCloseBtn = document.getElementById('addCloseBtn');
@@ -603,6 +649,7 @@
         addErrorBox.classList.add('hidden');
         addErrorBox.innerHTML = '';
         addForm.reset();
+        if (addEmploymentStatus) addEmploymentStatus.value = '';
         addPreview.src = 'https://via.placeholder.com/160x160?text=No+Photo';
         addModal.classList.remove('hidden');
       }
@@ -635,6 +682,7 @@
         const photoUrl = emp.photo_url || '';
         const barcodeUrl = emp.qr_url || '';
         const createdLabel = emp.created_label || '';
+        const status = emp.employment_status || 'JO';
 
         return `
         <div class="employee-card group relative bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition p-6"
@@ -648,6 +696,7 @@
                         data-id="${emp.id}"
                         data-full-name="${escapeHtml(emp.full_name)}"
                         data-office-name="${escapeHtml(emp.office_name)}"
+                        data-employment-status="${escapeHtml(status)}"
                         data-photo="${photoUrl}">
                     Edit
                 </button>
@@ -676,6 +725,9 @@
                 <div class="flex-1 min-w-0">
                     <h3 class="font-bold text-gray-900 text-lg truncate emp-name">${escapeHtml(emp.full_name)}</h3>
                     <div class="text-indigo-600 font-medium emp-office">${escapeHtml(emp.office_name)}</div>
+                    <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 emp-status-badge">
+                      ${escapeHtml(status)}
+                    </div>
                     <div class="text-sm text-gray-500 mt-1">${escapeHtml(createdLabel)}</div>
                 </div>
             </div>
@@ -702,6 +754,7 @@
                         class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 js-view"
                         data-full-name="${escapeHtml(emp.full_name)}"
                         data-office-name="${escapeHtml(emp.office_name)}"
+                        data-employment-status="${escapeHtml(status)}"
                         data-employee-code="${escapeHtml(emp.employee_code || '')}"
                         data-added="${escapeHtml(createdLabel)}"
                         data-photo="${photoUrl}"
@@ -720,6 +773,7 @@
                             class="flex-1 px-4 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition flex items-center justify-center gap-2 js-print"
                             data-full-name="${escapeHtml(emp.full_name)}"
                             data-office-name="${escapeHtml(emp.office_name)}"
+                            data-employment-status="${escapeHtml(status)}"
                             data-employee-code="${escapeHtml(emp.employee_code || '')}"
                             data-qr="${barcodeUrl}">
                         Print
@@ -801,6 +855,8 @@
         editId.value = data.id;
         editFullName.value = data.fullName || '';
         editOfficeName.value = data.officeName || '';
+        if (editEmploymentStatus) editEmploymentStatus.value = data.employmentStatus || 'JO';
+
         editImage.value = '';
         editPreview.src = data.photo || 'https://via.placeholder.com/160x160?text=No+Photo';
 
@@ -856,11 +912,13 @@
             return;
           }
 
-          // Update card instantly
           const card = document.querySelector(`.employee-card[data-id="${id}"]`);
           if (card) {
             card.querySelector('.emp-name').textContent = data.full_name;
             card.querySelector('.emp-office').textContent = data.office_name;
+
+            const badge = card.querySelector('.emp-status-badge');
+            if (badge) badge.textContent = data.employment_status || 'JO';
 
             card.dataset.name = (data.full_name || '').toLowerCase();
             card.dataset.office = (data.office_name || '').toLowerCase();
@@ -869,6 +927,7 @@
             if (viewBtn) {
               viewBtn.dataset.fullName = data.full_name;
               viewBtn.dataset.officeName = data.office_name;
+              viewBtn.dataset.employmentStatus = data.employment_status || 'JO';
               viewBtn.dataset.photo = data.photo_url || '';
             }
 
@@ -876,6 +935,7 @@
             if (editBtn) {
               editBtn.dataset.fullName = data.full_name;
               editBtn.dataset.officeName = data.office_name;
+              editBtn.dataset.employmentStatus = data.employment_status || 'JO';
               editBtn.dataset.photo = data.photo_url || '';
             }
 
@@ -898,13 +958,14 @@
         }
       });
 
-      // Global click handler (works for newly added cards too)
+      // Global click handler
       document.addEventListener('click', (e) => {
         const viewBtn = e.target.closest('.js-view');
         if (viewBtn) {
           openModal({
             fullName: viewBtn.dataset.fullName,
             officeName: viewBtn.dataset.officeName,
+            employmentStatus: viewBtn.dataset.employmentStatus || 'JO',
             employeeCode: viewBtn.dataset.employeeCode,
             added: viewBtn.dataset.added,
             photo: viewBtn.dataset.photo || '',
@@ -918,6 +979,7 @@
           printCode({
             fullName: printBtn.dataset.fullName,
             officeName: printBtn.dataset.officeName,
+            employmentStatus: printBtn.dataset.employmentStatus || 'JO',
             employeeCode: printBtn.dataset.employeeCode,
             img: printBtn.dataset.qr
           });
@@ -930,6 +992,7 @@
             id: editBtn.dataset.id,
             fullName: editBtn.dataset.fullName,
             officeName: editBtn.dataset.officeName,
+            employmentStatus: editBtn.dataset.employmentStatus || 'JO',
             photo: editBtn.dataset.photo || ''
           });
           return;

@@ -21,11 +21,56 @@
                 </a>
             </div>
 
-            <!-- Right: User Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ml-6">
+            <!-- Desktop Menu -->
+            <div class="hidden sm:flex sm:items-center sm:space-x-2 sm:ml-6">
+
+                <!-- Dashboard -->
+                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                    Dashboard
+                </x-nav-link>
+
+                <!-- Employees -->
+                <x-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
+                    Employees
+                </x-nav-link>
+
+                <!-- Ceremony Attendance -->
+                <x-nav-link :href="route('attendance.scan')" :active="request()->routeIs('attendance.scan')">
+                    Scan Attendance
+                </x-nav-link>
+
+                <x-nav-link :href="route('attendance.monitor')" :active="request()->routeIs('attendance.monitor')">
+                    Monitoring
+                </x-nav-link>
+
+                <x-nav-link :href="route('attendance.report')" :active="request()->routeIs('attendance.report')">
+                    Reports
+                </x-nav-link>
+
+                <x-nav-link :href="route('attendance.logs')" :active="request()->routeIs('attendance.logs')">
+                    Logs
+                </x-nav-link>
+
+                <!-- ===========================
+                     NEW: TIME IN / OUT MODULE
+                ============================ -->
+
+                <x-nav-link :href="route('time.scan')" :active="request()->routeIs('time.scan')">
+                    Time Scan
+                </x-nav-link>
+
+                <x-nav-link :href="route('time.report')" :active="request()->routeIs('time.report')">
+                    Time Report
+                </x-nav-link>
+
+                <x-nav-link :href="route('time.adjustment')" :active="request()->routeIs('time.adjustment')">
+                    Time Adjustment
+                </x-nav-link>
+
+                <!-- User Dropdown -->
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-800 focus:outline-none transition">
+                        <button class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-800 focus:outline-none transition ml-4">
                             <div>{{ Auth::user()->name }}</div>
 
                             <div class="ml-1">
@@ -52,6 +97,7 @@
                         </form>
                     </x-slot>
                 </x-dropdown>
+
             </div>
 
             <!-- Mobile Menu Button -->
@@ -81,7 +127,8 @@
     <!-- Mobile Menu -->
     <div :class="{ 'block': open, 'hidden': ! open }" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+
+            <x-responsive-nav-link :href="route('dashboard')">
                 Dashboard
             </x-responsive-nav-link>
 
@@ -103,6 +150,15 @@
 
             <x-responsive-nav-link :href="route('attendance.logs')">
                 Logs
+            </x-responsive-nav-link>
+
+            <!-- NEW -->
+            <x-responsive-nav-link :href="route('time.scan')">
+                Time Scan
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('time.report')">
+                Time Report
             </x-responsive-nav-link>
         </div>
 
