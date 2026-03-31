@@ -99,7 +99,6 @@
                                     {{ $r->employee?->office_name ?? '—' }}
                                 </td>
 
-                                {{-- ✅ NEW: Status Column --}}
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     @php
                                         $st = $r->employee?->employment_status;
@@ -124,20 +123,88 @@
                                     @endif
                                 </td>
 
+                                {{-- Time In --}}
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $r->time_in_at ? \Carbon\Carbon::parse($r->time_in_at)->format('h:i A') : '—' }}
+                                    <div class="flex items-center gap-2">
+                                        <span>{{ $r->time_in_at ? \Carbon\Carbon::parse($r->time_in_at)->format('h:i A') : '—' }}</span>
+                                        @if ($r->photo_in)
+                                            <button
+                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_in) }}', 'Time In - {{ $r->employee->full_name }}')"
+                                                class="text-indigo-600 hover:text-indigo-900">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
 
+                                {{-- Break Out --}}
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $r->break_out_at ? \Carbon\Carbon::parse($r->break_out_at)->format('h:i A') : '—' }}
+                                    <div class="flex items-center gap-2">
+                                        <span>{{ $r->break_out_at ? \Carbon\Carbon::parse($r->break_out_at)->format('h:i A') : '—' }}</span>
+                                        @if ($r->photo_break_out)
+                                            <button
+                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_break_out) }}', 'Break Out - {{ $r->employee->full_name }}')"
+                                                class="text-indigo-600 hover:text-indigo-900">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
 
+                                {{-- Break In --}}
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $r->break_in_at ? \Carbon\Carbon::parse($r->break_in_at)->format('h:i A') : '—' }}
+                                    <div class="flex items-center gap-2">
+                                        <span>{{ $r->break_in_at ? \Carbon\Carbon::parse($r->break_in_at)->format('h:i A') : '—' }}</span>
+                                        @if ($r->photo_break_in)
+                                            <button
+                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_break_in) }}', 'Break In - {{ $r->employee->full_name }}')"
+                                                class="text-indigo-600 hover:text-indigo-900">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
 
+                                {{-- Time Out --}}
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $r->time_out_at ? \Carbon\Carbon::parse($r->time_out_at)->format('h:i A') : '—' }}
+                                    <div class="flex items-center gap-2">
+                                        <span>{{ $r->time_out_at ? \Carbon\Carbon::parse($r->time_out_at)->format('h:i A') : '—' }}</span>
+                                        @if ($r->photo_out)
+                                            <button
+                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_out) }}', 'Time Out - {{ $r->employee->full_name }}')"
+                                                class="text-indigo-600 hover:text-indigo-900">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
+                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <td class="px-4 py-3 text-xs text-gray-600">
@@ -173,6 +240,22 @@
         </div>
     </div>
 
+    {{-- PHOTO PREVIEW MODAL --}}
+    <div id="photoModal" class="fixed inset-0 hidden z-[60] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" onclick="closePhotoModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h3 id="photoModalTitle" class="font-bold text-gray-800">Biometric Verification</h3>
+                <button onclick="closePhotoModal()"
+                    class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <div class="p-6 flex justify-center bg-gray-50">
+                <img id="photoModalImg" src=""
+                    class="rounded-lg shadow-md border-4 border-white max-w-full h-auto" alt="Biometric Capture">
+            </div>
+        </div>
+    </div>
+
     {{-- ✅ PRINT MODAL --}}
     <div id="dtrModal" class="fixed inset-0 hidden z-50">
         <div class="absolute inset-0 bg-black/50" onclick="closeDtrModal()"></div>
@@ -201,7 +284,8 @@
 
                 {{-- Body --}}
                 <div class="p-0">
-                    <iframe id="dtrIframe" src="" class="w-full" style="height: 75vh;" frameborder="0"></iframe>
+                    <iframe id="dtrIframe" src="" class="w-full" style="height: 75vh;"
+                        frameborder="0"></iframe>
                 </div>
             </div>
         </div>
@@ -241,6 +325,30 @@
             if (e.key === 'Escape') {
                 const modal = document.getElementById('dtrModal');
                 if (modal && !modal.classList.contains('hidden')) closeDtrModal();
+            }
+        });
+
+        function viewPhoto(url, title) {
+            const modal = document.getElementById('photoModal');
+            const img = document.getElementById('photoModalImg');
+            const titleEl = document.getElementById('photoModalTitle');
+
+            img.src = url;
+            titleEl.textContent = title;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closePhotoModal() {
+            const modal = document.getElementById('photoModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; 
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDtrModal();
+                closePhotoModal();
             }
         });
     </script>

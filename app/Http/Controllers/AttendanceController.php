@@ -248,8 +248,6 @@ class AttendanceController extends Controller
 
 
 
-
-
     // public function timeLog(Request $request)
     // {
     //     $request->validate([
@@ -260,16 +258,30 @@ class AttendanceController extends Controller
     //     $employee = Employee::where('employee_code', $request->employee_code)->first();
 
     //     if (!$employee) {
-    //         return response()->json([
-    //             'ok' => false,
-    //             'message' => 'Employee not found.',
-    //         ], 404);
+    //         return response()->json(['ok' => false, 'message' => 'Employee not found.'], 404);
+    //     }
+
+    //     $lookupStatus = ($employee->status === 'Permanent') ? 'Permanent' : 'JO/COS';
+    //     $schedule = TimeAdjustment::where('emp_status', $lookupStatus)->first();
+
+    //     if (!$schedule) {
+    //         return response()->json(['ok' => false, 'message' => 'Schedule missing for ' . $lookupStatus], 422);
     //     }
 
     //     $tz = config('app.timezone', 'Asia/Manila');
     //     $now = now()->timezone($tz);
     //     $date = $now->toDateString();
+
     //     $hm = $now->format('H:i');
+    //     $schedIn = date('H:i', strtotime($schedule->time_in));
+    //     $schedBOut = date('H:i', strtotime($schedule->break_out));
+    //     $schedBIn = date('H:i', strtotime($schedule->break_in));
+    //     $schedOut = date('H:i', strtotime($schedule->time_out));
+
+    //     $dispIn = date('g:i A', strtotime($schedule->time_in));
+    //     $dispBOut = date('g:i A', strtotime($schedule->break_out));
+    //     $dispBIn = date('g:i A', strtotime($schedule->break_in));
+    //     $dispOut = date('g:i A', strtotime($schedule->time_out));
 
     //     $row = TimeAttendance::firstOrNew([
     //         'employee_id' => $employee->id,
@@ -280,24 +292,11 @@ class AttendanceController extends Controller
     //         $row->employee_code = $employee->employee_code;
     //     }
 
-    //     // Auto-detect fallback if no action (optional)
     //     $action = $request->input('action');
-    //     if (!$action) {
-    //         if ($hm >= '05:00' && $hm <= '11:59') $action = 'TIME_IN';
-    //         else if ($hm >= '12:00' && $hm <= '12:59') $action = 'BREAK_OUT';
-    //         else if ($hm >= '13:00' && $hm <= '23:59') $action = 'TIME_OUT';
-    //         else {
-    //             return response()->json([
-    //                 'ok' => false,
-    //                 'message' => 'Scanning is not allowed at this time.',
-    //             ], 422);
-    //         }
-    //     }
 
     //     $appendRemark = function ($text) use ($row) {
-    //         $text = trim($text);
-    //         if ($text === '') return;
-
+    //         if (!$text)
+    //             return;
     //         if ($row->remarks) {
     //             if (stripos($row->remarks, $text) === false) {
     //                 $row->remarks = trim($row->remarks . ' | ' . $text);
@@ -308,140 +307,60 @@ class AttendanceController extends Controller
     //     };
 
     //     if ($action === 'TIME_IN') {
-    //         if ($row->time_in_at) {
-    //             return response()->json([
-    //                 'ok' => true,
-    //                 'duplicate' => true,
-    //                 'slot' => 'TIME_IN',
-    //                 'message' => 'Time In already recorded for today.',
-    //             ]);
-    //         }
-
+    //         if ($row->time_in_at)
+    //             return $this->dupResponse('TIME_IN');
     //         $row->time_in_at = $now;
-
-    //         // Rule: beyond 08:01 is late
-    //         $row->is_late = ($hm >= '08:01');
-    //         if ($row->is_late) $appendRemark('LATE (Time In beyond 08:00)');
-
-    //         $row->save();
-
-    //         return response()->json([
-    //             'ok' => true,
-    //             'duplicate' => false,
-    //             'slot' => 'TIME_IN',
-    //             'message' => 'TIME_IN saved.',
-    //             'flags' => [
-    //                 'late' => (bool)$row->is_late,
-    //                 'late_break_in' => (bool)$row->is_late_break_in,
-    //                 'undertime' => (bool)$row->is_undertime,
-    //             ],
-    //         ]);
-    //     }
-
-    //     if ($action === 'BREAK_OUT') {
-    //         if ($row->break_out_at) {
-    //             return response()->json([
-    //                 'ok' => true,
-    //                 'duplicate' => true,
-    //                 'slot' => 'BREAK_OUT',
-    //                 'message' => 'Break Out already recorded for today.',
-    //             ]);
+    //         if ($hm > $schedIn) {
+    //             $row->is_late = true;
+    //             $appendRemark("LATE (In after $dispIn)");
     //         }
-
-    //         if (!$row->time_in_at) $appendRemark('Break Out recorded before Time In');
-
+    //     } elseif ($action === 'BREAK_OUT') {
+    //         if ($row->break_out_at)
+    //             return $this->dupResponse('BREAK_OUT');
     //         $row->break_out_at = $now;
-    //         $row->save();
-
-    //         return response()->json([
-    //             'ok' => true,
-    //             'duplicate' => false,
-    //             'slot' => 'BREAK_OUT',
-    //             'message' => 'BREAK_OUT saved.',
-    //             'flags' => [
-    //                 'late' => (bool)$row->is_late,
-    //                 'late_break_in' => (bool)$row->is_late_break_in,
-    //                 'undertime' => (bool)$row->is_undertime,
-    //             ],
-    //         ]);
-    //     }
-
-    //     if ($action === 'BREAK_IN') {
-    //         if ($row->break_in_at) {
-    //             return response()->json([
-    //                 'ok' => true,
-    //                 'duplicate' => true,
-    //                 'slot' => 'BREAK_IN',
-    //                 'message' => 'Break In already recorded for today.',
-    //             ]);
+    //         if ($hm < $schedBOut) {
+    //             $row->is_undertime = true;
+    //             $appendRemark("UNDERTIME (Break before $dispBOut)");
     //         }
-
-    //         if (!$row->break_out_at) $appendRemark('Break In recorded without Break Out');
-
+    //     } elseif ($action === 'BREAK_IN') {
+    //         if ($row->break_in_at)
+    //             return $this->dupResponse('BREAK_IN');
     //         $row->break_in_at = $now;
-
-    //         // Rule: break-in max 12:59; beyond = late break-in
-    //         $row->is_late_break_in = ($hm >= '13:00');
-    //         if ($row->is_late_break_in) $appendRemark('LATE BREAK-IN (beyond 12:59)');
-
-    //         $row->save();
-
-    //         return response()->json([
-    //             'ok' => true,
-    //             'duplicate' => false,
-    //             'slot' => 'BREAK_IN',
-    //             'message' => 'BREAK_IN saved.',
-    //             'flags' => [
-    //                 'late' => (bool)$row->is_late,
-    //                 'late_break_in' => (bool)$row->is_late_break_in,
-    //                 'undertime' => (bool)$row->is_undertime,
-    //             ],
-    //         ]);
-    //     }
-
-    //     if ($action === 'TIME_OUT') {
-    //         if ($row->time_out_at) {
-    //             return response()->json([
-    //                 'ok' => true,
-    //                 'duplicate' => true,
-    //                 'slot' => 'TIME_OUT',
-    //                 'message' => 'Time Out already recorded for today.',
-    //             ]);
+    //         if ($hm > $schedBIn) {
+    //             $row->is_late_break_in = true;
+    //             $appendRemark("LATE BREAK-IN (After $dispBIn)");
     //         }
-
-    //         if (!$row->time_in_at) $appendRemark('Time Out recorded without Time In');
-
+    //     } elseif ($action === 'TIME_OUT') {
+    //         if ($row->time_out_at)
+    //             return $this->dupResponse('TIME_OUT');
     //         $row->time_out_at = $now;
-
-    //         // Rule: if less than 4pm undertime
-    //         $row->is_undertime = ($hm < '16:00');
-    //         if ($row->is_undertime) $appendRemark('UNDERTIME (Time Out before 16:00)');
-
-    //         $row->save();
-
-    //         return response()->json([
-    //             'ok' => true,
-    //             'duplicate' => false,
-    //             'slot' => 'TIME_OUT',
-    //             'message' => 'TIME_OUT saved.',
-    //             'flags' => [
-    //                 'late' => (bool)$row->is_late,
-    //                 'late_break_in' => (bool)$row->is_late_break_in,
-    //                 'undertime' => (bool)$row->is_undertime,
-    //             ],
-    //         ]);
+    //         if ($hm < $schedOut) {
+    //             $row->is_undertime = true;
+    //             $appendRemark("UNDERTIME (Out before $dispOut)");
+    //         }
     //     }
+
+    //     $row->save();
 
     //     return response()->json([
-    //         'ok' => false,
-    //         'message' => 'Invalid action.',
-    //     ], 422);
+    //         'ok' => true,
+    //         'duplicate' => false,
+    //         'slot' => $action,
+    //         'message' => "$action saved.",
+    //         'flags' => [
+    //             'late' => (bool) $row->is_late,
+    //             'late_break_in' => (bool) $row->is_late_break_in,
+    //             'undertime' => (bool) $row->is_undertime,
+    //         ],
+    //     ]);
     // }
+
     public function timeLog(Request $request)
     {
         $request->validate([
             'employee_code' => 'required|string',
             'action' => 'nullable|in:TIME_IN,BREAK_OUT,BREAK_IN,TIME_OUT',
+            'verification_capture' => 'required|string', // Capture sent from frontend
         ]);
 
         $employee = Employee::where('employee_code', $request->employee_code)->first();
@@ -482,6 +401,37 @@ class AttendanceController extends Controller
         }
 
         $action = $request->input('action');
+
+        try {
+            if ($action && $request->has('verification_capture')) {
+
+                $base64Image = $request->input('verification_capture');
+                $imgData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
+
+                $subFolder = "biometric/" . $date;
+                if (!\Storage::disk('public')->exists($subFolder)) {
+                    \Storage::disk('public')->makeDirectory($subFolder);
+                }
+
+                $fileName = $subFolder . "/" . $employee->employee_code . "_" . $action . "_" . time() . ".jpg";
+
+                \Storage::disk('public')->put($fileName, $imgData);
+
+                $columnMap = [
+                    'TIME_IN' => 'photo_in',
+                    'BREAK_OUT' => 'photo_break_out',
+                    'BREAK_IN' => 'photo_break_in',
+                    'TIME_OUT' => 'photo_out',
+                ];
+
+                if (isset($columnMap[$action])) {
+                    $columnName = $columnMap[$action];
+                    $row->$columnName = $fileName;
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error("Biometric Save Error: " . $e->getMessage());
+        }
 
         $appendRemark = function ($text) use ($row) {
             if (!$text)
@@ -535,7 +485,7 @@ class AttendanceController extends Controller
             'ok' => true,
             'duplicate' => false,
             'slot' => $action,
-            'message' => "$action saved.",
+            'message' => str_replace('_', ' ', $action) . " saved.",
             'flags' => [
                 'late' => (bool) $row->is_late,
                 'late_break_in' => (bool) $row->is_late_break_in,
@@ -553,50 +503,7 @@ class AttendanceController extends Controller
         ]);
     }
 
-    /* ================== TIME IN/OUT REPORT PAGE (FILTERS + SEARCH) ================== */
-    // public function timeReport(Request $request)
-    // {
-    //     $tz = config('app.timezone', 'Asia/Manila');
 
-    //     // month format: YYYY-MM
-    //     $month = $request->input('month', now()->timezone($tz)->format('Y-m'));
-    //     $office = $request->input('office');
-    //     $q = $request->input('q');
-
-    //     // ✅ NEW: employment status filter (PERMANENT / JO / COS)
-    //     $employment_status = $request->input('employment_status');
-
-    //     $start = Carbon::createFromFormat('Y-m', $month, $tz)->startOfMonth()->toDateString();
-    //     $end = Carbon::createFromFormat('Y-m', $month, $tz)->endOfMonth()->toDateString();
-
-    //     $query = TimeAttendance::with('employee')
-    //         ->whereBetween('log_date', [$start, $end]);
-
-    //     if ($office) {
-    //         $query->whereHas('employee', function ($sub) use ($office) {
-    //             $sub->where('office_name', 'like', "%{$office}%");
-    //         });
-    //     }
-
-    //     if ($q) {
-    //         $query->whereHas('employee', function ($sub) use ($q) {
-    //             $sub->where('full_name', 'like', "%{$q}%");
-    //         });
-    //     }
-
-    //     // ✅ Apply status filter only if chosen
-    //     if ($employment_status) {
-    //         $query->whereHas('employee', function ($sub) use ($employment_status) {
-    //             $sub->where('employment_status', $employment_status);
-    //         });
-    //     }
-
-    //     $records = $query->orderBy('log_date', 'desc')
-    //         ->paginate(50)
-    //         ->withQueryString();
-
-    //     return view('attendance.time_report', compact('records', 'month', 'office', 'q', 'employment_status'));
-    // }
 
     public function timeReport(Request $request)
     {

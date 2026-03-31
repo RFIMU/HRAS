@@ -1,6 +1,6 @@
 {{-- resources/views/attendance/scan.blade.php --}}
 <x-app-layout>
-    <div class="max-w-5xl mx-auto py-10 px-4">
+    <div class="max-w-7xl mx-auto py-10 px-4">
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
             <div>
