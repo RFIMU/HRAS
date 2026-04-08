@@ -67,15 +67,15 @@
         </form>
 
         {{-- Table --}}
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
+                <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b">
                         <tr class="text-left">
-                            <th class="px-4 py-3 font-semibold text-gray-700">Date</th>
+                            {{-- <th class="px-4 py-3 font-semibold text-gray-700">Date</th> --}}
                             <th class="px-4 py-3 font-semibold text-gray-700">Employee Name</th>
                             <th class="px-4 py-3 font-semibold text-gray-700">Office</th>
-                            <th class="px-4 py-3 font-semibold text-gray-700">Status</th>
+                            {{-- <th class="px-4 py-3 font-semibold text-gray-700">Status</th> --}}
                             <th class="px-4 py-3 font-semibold text-gray-700">Time In</th>
                             <th class="px-4 py-3 font-semibold text-gray-700">Break Out</th>
                             <th class="px-4 py-3 font-semibold text-gray-700">Break In</th>
@@ -87,123 +87,146 @@
                     <tbody class="divide-y">
                         @forelse($records as $r)
                             <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                {{-- <td class="px-4 py-3 whitespace-nowrap">
                                     {{ \Carbon\Carbon::parse($r->log_date)->format('m/d/Y') }}
-                                </td>
+                                </td> --}}
 
                                 <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
-                                    {{ $r->employee?->full_name ?? '—' }}
+                                    <div class="flex flex-col items-start">
+                                        {{ $r->employee?->full_name ?? '—' }}
+                                        @php
+                                            $st = $r->employee?->employment_status;
+                                        @endphp
+                                        @if ($st === 'PERMANENT')
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
+                                                Permanent
+                                            </span>
+                                        @elseif($st === 'JO')
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                JO
+                                            </span>
+                                        @elseif($st === 'COS')
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                                                COS
+                                            </span>
+                                        @else
+                                            <span class="text-gray-400 text-xs">—</span>
+                                        @endif
+                                    </div>
                                 </td>
 
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                {{-- <td class="px-4 py-3 whitespace-nowrap">
+                                    {{ $r->employee?->office_name ?? '—' }}
+                                </td> --}}
+
+                                <td class="px-4 py-3 max-w-xs whitespace-normal break-words">
                                     {{ $r->employee?->office_name ?? '—' }}
                                 </td>
 
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    @php
-                                        $st = $r->employee?->employment_status;
-                                    @endphp
-                                    @if ($st === 'PERMANENT')
-                                        <span
-                                            class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
-                                            Permanent
-                                        </span>
-                                    @elseif($st === 'JO')
-                                        <span
-                                            class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                            JO
-                                        </span>
-                                    @elseif($st === 'COS')
-                                        <span
-                                            class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                                            COS
-                                        </span>
-                                    @else
-                                        <span class="text-gray-400 text-xs">—</span>
-                                    @endif
-                                </td>
 
-                                {{-- Time In --}}
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
-                                        <span>{{ $r->time_in_at ? \Carbon\Carbon::parse($r->time_in_at)->format('h:i A') : '—' }}</span>
+
+                                {{-- Time In Cell --}}
+                                <td class="px-4 py-3 min-w-[120px]">
+                                    <div class="flex flex-col items-center justify-center gap-1">
                                         @if ($r->photo_in)
                                             <button
                                                 onclick="viewPhoto('{{ asset('storage/' . $r->photo_in) }}', 'Time In - {{ $r->employee->full_name }}')"
-                                                class="text-indigo-600 hover:text-indigo-900">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                                                    viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                </svg>
+                                                class="transition hover:scale-105">
+                                                <div
+                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                                                    <img src="{{ asset('storage/' . $r->photo_in) }}" alt="In"
+                                                        class="max-w-full max-h-full w-auto h-auto block">
+                                                </div>
                                             </button>
+                                        @else
+                                            <div
+                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
+                                                <span class="text-gray-400 text-[10px]">No Photo</span>
+                                            </div>
                                         @endif
+                                        <span class="font-bold text-gray-800 text-xs mt-1">
+                                            {{ $r->time_in_at ? \Carbon\Carbon::parse($r->time_in_at)->format('h:i A') : '—' }}
+                                        </span>
                                     </div>
                                 </td>
 
-                                {{-- Break Out --}}
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
-                                        <span>{{ $r->break_out_at ? \Carbon\Carbon::parse($r->break_out_at)->format('h:i A') : '—' }}</span>
+                                {{-- Break Out Cell --}}
+                                <td class="px-4 py-3 min-w-[120px]">
+                                    <div class="flex flex-col items-center justify-center gap-1">
                                         @if ($r->photo_break_out)
                                             <button
                                                 onclick="viewPhoto('{{ asset('storage/' . $r->photo_break_out) }}', 'Break Out - {{ $r->employee->full_name }}')"
-                                                class="text-indigo-600 hover:text-indigo-900">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                                                    viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                </svg>
+                                                class="transition hover:scale-105">
+                                                <div
+                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                                                    <img src="{{ asset('storage/' . $r->photo_break_out) }}"
+                                                        alt="BO"
+                                                        class="max-w-full max-h-full w-auto h-auto block">
+                                                </div>
                                             </button>
+                                        @else
+                                            <div
+                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
+                                                <span class="text-gray-400 text-[10px]">No Photo</span>
+                                            </div>
                                         @endif
+                                        <span class="text-gray-700 text-xs mt-1">
+                                            {{ $r->break_out_at ? \Carbon\Carbon::parse($r->break_out_at)->format('h:i A') : '—' }}
+                                        </span>
                                     </div>
                                 </td>
 
-                                {{-- Break In --}}
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
-                                        <span>{{ $r->break_in_at ? \Carbon\Carbon::parse($r->break_in_at)->format('h:i A') : '—' }}</span>
+                                {{-- Break In Cell --}}
+                                <td class="px-4 py-3 min-w-[120px]">
+                                    <div class="flex flex-col items-center justify-center gap-1">
                                         @if ($r->photo_break_in)
                                             <button
                                                 onclick="viewPhoto('{{ asset('storage/' . $r->photo_break_in) }}', 'Break In - {{ $r->employee->full_name }}')"
-                                                class="text-indigo-600 hover:text-indigo-900">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                                                    viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                </svg>
+                                                class="transition hover:scale-105">
+                                                <div
+                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                                                    <img src="{{ asset('storage/' . $r->photo_break_in) }}"
+                                                        alt="BI"
+                                                        class="max-w-full max-h-full w-auto h-auto block">
+                                                </div>
                                             </button>
+                                        @else
+                                            <div
+                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
+                                                <span class="text-gray-400 text-[10px]">No Photo</span>
+                                            </div>
                                         @endif
+                                        <span class="text-gray-700 text-xs mt-1">
+                                            {{ $r->break_in_at ? \Carbon\Carbon::parse($r->break_in_at)->format('h:i A') : '—' }}
+                                        </span>
                                     </div>
                                 </td>
 
-                                {{-- Time Out --}}
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
-                                        <span>{{ $r->time_out_at ? \Carbon\Carbon::parse($r->time_out_at)->format('h:i A') : '—' }}</span>
+                                {{-- Time Out Cell --}}
+                                <td class="px-4 py-3 min-w-[120px]">
+                                    <div class="flex flex-col items-center justify-center gap-1">
                                         @if ($r->photo_out)
                                             <button
                                                 onclick="viewPhoto('{{ asset('storage/' . $r->photo_out) }}', 'Time Out - {{ $r->employee->full_name }}')"
-                                                class="text-indigo-600 hover:text-indigo-900">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
-                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                </svg>
+                                                class="transition hover:scale-105">
+                                                <div
+                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                                                    <img src="{{ asset('storage/' . $r->photo_out) }}" alt="Out"
+                                                        class="max-w-full max-h-full w-auto h-auto block">
+                                                </div>
                                             </button>
+                                        @else
+                                            <div
+                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
+                                                <span class="text-gray-400 text-[10px]">No Photo</span>
+                                            </div>
                                         @endif
+                                        <span class="font-bold text-gray-800 text-xs mt-1">
+                                            {{ $r->time_out_at ? \Carbon\Carbon::parse($r->time_out_at)->format('h:i A') : '—' }}
+                                        </span>
                                     </div>
                                 </td>
 
@@ -336,13 +359,13 @@
             img.src = url;
             titleEl.textContent = title;
             modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden'; 
+            document.body.style.overflow = 'hidden';
         }
 
         function closePhotoModal() {
             const modal = document.getElementById('photoModal');
             modal.classList.add('hidden');
-            document.body.style.overflow = ''; 
+            document.body.style.overflow = '';
         }
 
         document.addEventListener('keydown', (e) => {

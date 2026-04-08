@@ -108,8 +108,10 @@
                                 <td>{{ $d['valid'] ? $d['am_dep'] : '' }}</td>
                                 <td>{{ $d['valid'] ? $d['pm_arrival'] : '' }}</td>
                                 <td>{{ $d['valid'] ? $d['pm_dep'] : '' }}</td>
-                                <td>{{ $d['valid'] ? $d['ut_h'] : '' }}</td>
-                                <td>{{ $d['valid'] ? $d['ut_m'] : '' }}</td>
+                                {{-- <td>{{ $d['valid'] ? $d['ut_h'] : '' }}</td>
+                                <td>{{ $d['valid'] ? $d['ut_m'] : '' }}</td> --}}
+                                <td></td>
+                                <td></td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -39,7 +39,7 @@
             {{-- RIGHT PANEL: LOGIN FORM --}}
             <div class="p-8 sm:p-10">
                 <div class="mb-6">
-                    <h2 class="text-2xl font-bold text-gray-900">Sign in</h2>
+                    <h2 class="text-2xl font-bold text-gray-900">Sign in as Admin</h2>
                     <p class="text-sm text-gray-600 mt-1">Use your HR Admin credentials to continue.</p>
                 </div>
 

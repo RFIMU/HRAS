@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>BFAR Biometric System</title>
+    <link rel="shortcut icon" href="{{ asset('images/bfar-logo.png') }}" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
@@ -38,7 +39,8 @@
                         </button>
                         <div x-show="open" @click.away="open = false"
                             class="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg z-50 py-1">
-                            <a href="/login" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login</a>
+                            <a href="/client" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login as Client</a>
+                            <a href="/login" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login as Admin</a>
                         </div>
                     </div>
                 </div>
