@@ -15,8 +15,21 @@
             </button>
         </div>
 
-        {{-- Toast Notification --}}
-        <div id="toast" class="hidden mb-6 rounded-xl border p-4 text-sm font-bold transition-all shadow-sm"></div>
+        {{-- SUCCESS/ERROR MODAL --}}
+        <div id="resultModal"
+            class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-md">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4 text-center relative border-t-8"
+                id="modalBorder">
+                <div id="modalIcon" class="mb-4 flex justify-center"></div>
+                <h3 id="resultTitle" class="text-2xl font-black uppercase mb-2"></h3>
+                <p id="resultMessage" class="text-gray-600 font-medium mb-6"></p>
+
+                <button onclick="document.getElementById('resultModal').classList.add('hidden')"
+                    class="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl transition uppercase tracking-widest text-sm">
+                    Close (Auto-closing in <span id="timerText">5</span>s)
+                </button>
+            </div>
+        </div>
 
         <div class="bg-white rounded-2xl border shadow-sm p-6">
             {{-- ACTION TABS --}}
@@ -78,7 +91,6 @@
                     <span id="countdownText" class="text-white text-9xl font-black drop-shadow-2xl">3</span>
                 </div>
 
-
                 <div id="faceLoader"
                     class="absolute inset-0 flex items-center justify-center bg-gray-900 text-white text-sm">
                     <div class="flex items-center gap-2">
@@ -119,7 +131,7 @@
                 const seconds = String(now.getSeconds()).padStart(2, '0');
                 const ampm = hours >= 12 ? 'PM' : 'AM';
                 hours = hours % 12;
-                hours = hours ? hours : 12; 
+                hours = hours ? hours : 12;
                 const hoursStr = String(hours).padStart(2, '0');
 
                 clockDisplay.textContent = `${hoursStr}:${minutes}:${seconds}`;
@@ -136,10 +148,14 @@
             setInterval(updateClock, 1000);
             updateClock();
 
-            // const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
-
             const input = document.getElementById('employee_code');
-            const toast = document.getElementById('toast');
+            const resultModal = document.getElementById('resultModal');
+            const modalBorder = document.getElementById('modalBorder');
+            const modalIcon = document.getElementById('modalIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const timerText = document.getElementById('timerText');
+
             const faceModal = document.getElementById('faceModal');
             const video = document.getElementById('video');
             const faceStatus = document.getElementById('faceStatus');
@@ -150,22 +166,7 @@
 
             let selectedAction = 'TIME_IN';
             let stream = null;
-
-            // Model Loading functionality commented out
-            /*
-            async function loadModels() {
-                try {
-                    await Promise.all([
-                        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-                        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-                        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-                    ]);
-                } catch (e) {
-                    showToast('error', "Models failed to load.");
-                }
-            }
-            loadModels();
-            */
+            let modalTimer = null;
 
             // Tab Controls
             document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -216,7 +217,6 @@
                 startCamera();
             };
 
-            // Main Barcode Event
             input.onkeydown = async (e) => {
                 if (e.key !== 'Enter' || input.disabled) return;
                 const code = input.value.trim();
@@ -230,7 +230,6 @@
                     const cameraReady = await startCamera();
 
                     if (cameraReady) {
-                        // Skip Analyze Face logic and go straight to countdown
                         runCaptureCountdown(code);
                     } else {
                         throw new Error("Camera not accessible.");
@@ -264,27 +263,19 @@
 
             function processFinalCapture(code) {
                 faceStatus.textContent = "Capturing...";
-
                 const snapCanvas = document.createElement('canvas');
                 const size = 500;
                 snapCanvas.width = size;
                 snapCanvas.height = size;
                 const ctx = snapCanvas.getContext('2d');
-
-                // Mirroring logic
                 ctx.translate(size, 0);
                 ctx.scale(-1, 1);
-
                 const videoW = video.videoWidth;
                 const videoH = video.videoHeight;
-
-                // No-Distortion Center Crop
                 const sourceSize = Math.min(videoW, videoH);
                 const sourceX = (videoW - sourceSize) / 2;
                 const sourceY = (videoH - sourceSize) / 2;
-
                 ctx.drawImage(video, sourceX, sourceY, sourceSize, sourceSize, 0, 0, size, size);
-
                 submitAttendance(code, snapCanvas.toDataURL('image/jpeg', 0.8));
             }
 
@@ -305,7 +296,6 @@
 
                     const data = await res.json();
                     stopCamera();
-
                     const isSuccess = (data.status === 'success' || data.ok === true);
                     showToast(isSuccess ? 'success' : 'error', data.message);
 
@@ -316,23 +306,41 @@
             }
 
             function showToast(type, msg) {
-                toast.classList.remove('hidden', 'bg-green-50', 'text-green-800', 'border-green-200',
-                    'bg-red-50', 'text-red-800', 'border-red-200', 'bg-yellow-50', 'text-yellow-800',
-                    'border-yellow-200');
+                // Clear existing timer if any
+                if (modalTimer) clearInterval(modalTimer);
 
-                toast.classList.add('mb-6', 'rounded-xl', 'border', 'p-4', 'text-sm', 'font-bold', 'block',
-                    'transition-all', 'shadow-sm');
-
+                // Setup Colors and Icons
                 if (type === 'success') {
-                    toast.classList.add('bg-green-50', 'text-green-800', 'border-green-200');
-                } else if (type === 'warning') {
-                    toast.classList.add('bg-yellow-50', 'text-yellow-800', 'border-yellow-200');
+                    modalBorder.className =
+                        "bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4 text-center relative border-t-8 border-green-500";
+                    resultTitle.className = "text-2xl font-black uppercase mb-2 text-green-600";
+                    resultTitle.textContent = "Success";
+                    modalIcon.innerHTML =
+                        `<div class="bg-green-100 p-4 rounded-full"><svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>`;
                 } else {
-                    toast.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+                    modalBorder.className =
+                        "bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4 text-center relative border-t-8 border-red-500";
+                    resultTitle.className = "text-2xl font-black uppercase mb-2 text-red-600";
+                    resultTitle.textContent = "Error";
+                    modalIcon.innerHTML =
+                        `<div class="bg-red-100 p-4 rounded-full"><svg class="w-12 h-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg></div>`;
                 }
 
-                toast.textContent = msg;
-                setTimeout(() => toast.classList.add('hidden'), 4000);
+                resultMessage.textContent = msg;
+                resultModal.classList.remove('hidden');
+
+                // 5 Second Auto Close Logic
+                let timeLeft = 5;
+                timerText.textContent = timeLeft;
+
+                modalTimer = setInterval(() => {
+                    timeLeft--;
+                    timerText.textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(modalTimer);
+                        resultModal.classList.add('hidden');
+                    }
+                }, 1000);
             }
         });
     </script>

@@ -48,7 +48,7 @@ Route::middleware(['client.auth'])->group(function () {
         return view('client.settings');
     })->name('client.settings');
     Route::put('/client/password-update', [ClientAuthController::class, 'updatePassword'])->name('client.password.update');
-
+    Route::post('/client/time-report/delete/{id}', [ClientController::class, 'deleteTimeRecord'])->name('client.time.delete');
 
 
     Route::post('/client/logout', [ClientAuthController::class, 'logout'])->name('client.logout');
@@ -87,6 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/time/adjustment', [TimeAdjustmentController::class, 'timeAdjustment'])->name('time.adjustment');
     Route::post('/time-adjustment/update', [TimeAdjustmentController::class, 'update'])->name('time.adjustment.update');
     Route::get('/time/print-dtr', [AttendanceController::class, 'timePrintDtr'])->name('time.print_dtr');
+    Route::post('/time/report/delete/{id}', [AttendanceController::class, 'deleteTimeRecord'])->name('time.report.delete');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

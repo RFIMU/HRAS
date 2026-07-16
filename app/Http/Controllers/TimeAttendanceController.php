@@ -99,13 +99,13 @@ class TimeAttendanceController extends Controller
         // Windows (for auto-detect)
         // You can adjust these if needed, but these are safe defaults:
         $breakOutStart = '11:00:00';
-        $breakOutEnd   = '12:30:00';
+        $breakOutEnd = '12:30:00';
 
-        $breakInStart  = '12:00:00';
-        $breakInEnd    = '13:30:00';
+        $breakInStart = '12:00:00';
+        $breakInEnd = '13:30:00';
 
-        $timeOutStart  = '15:00:00'; // allow early-out detection, still marks undertime if <16:00
-        $timeOutEnd    = '23:59:59';
+        $timeOutStart = '15:00:00'; // allow early-out detection, still marks undertime if <16:00
+        $timeOutEnd = '23:59:59';
 
         $filled = null;
 
@@ -237,4 +237,7 @@ class TimeAttendanceController extends Controller
             default => 'Saved.',
         };
     }
+
+
+   
 }

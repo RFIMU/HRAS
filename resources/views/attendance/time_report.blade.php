@@ -1,16 +1,16 @@
-{{-- resources/views/attendance/time_report.blade.php --}}
 <x-app-layout>
     <div class="max-w-7xl mx-auto py-10 px-4">
 
         {{-- Header --}}
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
             <div>
-                <h1 class="text-3xl font-extrabold text-gray-900">Time Attendance Report</h1>
-                <p class="text-gray-600 mt-2">View employee time records and print CSC Form 48 (DTR) via modal.</p>
+                <h1 class="text-3xl font-extrabold text-gray-900">Admin: Attendance Management</h1>
+                <p class="text-gray-600 mt-2">Manage employee time records. Use the "x" on photos to clear specific logs.
+                </p>
             </div>
 
             <a href="{{ route('dashboard') }}"
-                class="inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 transition text-sm font-medium">
+                class="inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 transition text-sm font-medium text-gray-700">
                 ← Back to Dashboard
             </a>
         </div>
@@ -22,13 +22,13 @@
                 <div>
                     <label class="text-sm font-semibold text-gray-700">Filter by Date</label>
                     <input type="date" name="date" value="{{ $date }}"
-                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
                 </div>
 
                 <div>
                     <label class="text-sm font-semibold text-gray-700">Office</label>
                     <select name="office"
-                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
                         <option value="">All Offices</option>
                         @foreach ($offices as $officeName)
                             <option value="{{ $officeName }}"
@@ -41,15 +41,14 @@
 
                 <div>
                     <label class="text-sm font-semibold text-gray-700">Search Employee</label>
-                    <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Employee name"
-                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Name..."
+                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
                 </div>
 
-                {{-- ✅ NEW: Employment Status Filter --}}
                 <div>
                     <label class="text-sm font-semibold text-gray-700">Employment Status</label>
                     <select name="employment_status"
-                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 bg-white">
+                        class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 bg-white text-sm">
                         <option value="">All</option>
                         <option value="PERMANENT" @selected(($employment_status ?? '') === 'PERMANENT')>Permanent</option>
                         <option value="JO" @selected(($employment_status ?? '') === 'JO')>JO</option>
@@ -59,7 +58,7 @@
 
                 <div class="flex items-end">
                     <button
-                        class="w-full px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700">
+                        class="w-full px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition text-sm">
                         Apply Filter
                     </button>
                 </div>
@@ -72,240 +71,202 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b">
                         <tr class="text-left">
-                            {{-- <th class="px-4 py-3 font-semibold text-gray-700">Date</th> --}}
                             <th class="px-4 py-3 font-semibold text-gray-700">Employee Name</th>
                             <th class="px-4 py-3 font-semibold text-gray-700">Office</th>
-                            {{-- <th class="px-4 py-3 font-semibold text-gray-700">Status</th> --}}
-                            <th class="px-4 py-3 font-semibold text-gray-700">Time In</th>
-                            <th class="px-4 py-3 font-semibold text-gray-700">Break Out</th>
-                            <th class="px-4 py-3 font-semibold text-gray-700">Break In</th>
-                            <th class="px-4 py-3 font-semibold text-gray-700">Time Out</th>
+                            <th class="px-4 py-3 font-semibold text-gray-700 text-center">Time In</th>
+                            <th class="px-4 py-3 font-semibold text-gray-700 text-center">Break Out</th>
+                            <th class="px-4 py-3 font-semibold text-gray-700 text-center">Break In</th>
+                            <th class="px-4 py-3 font-semibold text-gray-700 text-center">Time Out</th>
                             <th class="px-4 py-3 font-semibold text-gray-700">Remarks</th>
                             <th class="px-4 py-3 font-semibold text-gray-700">Print</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
                         @forelse($records as $r)
-                            <tr class="hover:bg-gray-50">
-                                {{-- <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ \Carbon\Carbon::parse($r->log_date)->format('m/d/Y') }}
-                                </td> --}}
-
-                                <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-4 py-3 font-semibold text-gray-900">
                                     <div class="flex flex-col items-start">
                                         {{ $r->employee?->full_name ?? '—' }}
-                                        @php
-                                            $st = $r->employee?->employment_status;
-                                        @endphp
-                                        @if ($st === 'PERMANENT')
-                                            <span
-                                                class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
-                                                Permanent
-                                            </span>
-                                        @elseif($st === 'JO')
-                                            <span
-                                                class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                                JO
-                                            </span>
-                                        @elseif($st === 'COS')
-                                            <span
-                                                class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                                                COS
-                                            </span>
-                                        @else
-                                            <span class="text-gray-400 text-xs">—</span>
-                                        @endif
+                                        @php $st = $r->employee?->employment_status; @endphp
+                                        <span
+                                            class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase mt-1
+                                            {{ $st === 'PERMANENT' ? 'bg-green-100 text-green-700' : ($st === 'JO' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700') }}">
+                                            {{ $st ?? 'N/A' }}
+                                        </span>
                                     </div>
                                 </td>
 
-                                {{-- <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $r->employee?->office_name ?? '—' }}
-                                </td> --}}
-
-                                <td class="px-4 py-3 max-w-xs whitespace-normal break-words">
+                                <td class="px-4 py-3 max-w-xs whitespace-normal break-words text-gray-600">
                                     {{ $r->employee?->office_name ?? '—' }}
                                 </td>
 
+                                {{-- ATTENDANCE CELLS WITH DELETE CAPABILITY --}}
+                                @php
+                                    $logTypes = [
+                                        'in' => [
+                                            'photo' => $r->photo_in,
+                                            'time' => $r->time_in_at,
+                                            'label' => 'Time In',
+                                        ],
+                                        'break_out' => [
+                                            'photo' => $r->photo_break_out,
+                                            'time' => $r->break_out_at,
+                                            'label' => 'Break Out',
+                                        ],
+                                        'break_in' => [
+                                            'photo' => $r->photo_break_in,
+                                            'time' => $r->break_in_at,
+                                            'label' => 'Break In',
+                                        ],
+                                        'out' => [
+                                            'photo' => $r->photo_out,
+                                            'time' => $r->time_out_at,
+                                            'label' => 'Time Out',
+                                        ],
+                                    ];
+                                @endphp
 
+                                @foreach ($logTypes as $key => $data)
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-col items-center justify-center gap-1">
+                                            @if ($data['photo'])
+                                                <div class="relative group">
+                                                    <button
+                                                        onclick="viewPhoto('{{ asset('storage/' . $data['photo']) }}', '{{ $data['label'] }} - {{ $r->employee->full_name }}')"
+                                                        class="transition hover:opacity-90">
+                                                        <div
+                                                            class="w-20 h-20 bg-gray-100 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
+                                                            <img src="{{ asset('storage/' . $data['photo']) }}"
+                                                                class="w-full h-full object-cover">
+                                                        </div>
+                                                    </button>
 
-                                {{-- Time In Cell --}}
-                                <td class="px-4 py-3 min-w-[120px]">
-                                    <div class="flex flex-col items-center justify-center gap-1">
-                                        @if ($r->photo_in)
-                                            <button
-                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_in) }}', 'Time In - {{ $r->employee->full_name }}')"
-                                                class="transition hover:scale-105">
-                                                <div
-                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
-                                                    <img src="{{ asset('storage/' . $r->photo_in) }}" alt="In"
-                                                        class="max-w-full max-h-full w-auto h-auto block">
+                                                    {{-- DELETE BUTTON (Admin Only Hover) --}}
+                                                    <button type="button"
+                                                        onclick="confirmDeleteRecord('{{ $r->id }}', '{{ $key }}', '{{ $data['label'] }}', '{{ addslashes($r->employee->full_name) }}')"
+                                                        class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-700"
+                                                        title="Delete this log">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3"
+                                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="3" d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                    </button>
                                                 </div>
-                                            </button>
-                                        @else
-                                            <div
-                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
-                                                <span class="text-gray-400 text-[10px]">No Photo</span>
-                                            </div>
-                                        @endif
-                                        <span class="font-bold text-gray-800 text-xs mt-1">
-                                            {{ $r->time_in_at ? \Carbon\Carbon::parse($r->time_in_at)->format('h:i A') : '—' }}
-                                        </span>
-                                    </div>
-                                </td>
-
-                                {{-- Break Out Cell --}}
-                                <td class="px-4 py-3 min-w-[120px]">
-                                    <div class="flex flex-col items-center justify-center gap-1">
-                                        @if ($r->photo_break_out)
-                                            <button
-                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_break_out) }}', 'Break Out - {{ $r->employee->full_name }}')"
-                                                class="transition hover:scale-105">
+                                            @else
                                                 <div
-                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
-                                                    <img src="{{ asset('storage/' . $r->photo_break_out) }}"
-                                                        alt="BO"
-                                                        class="max-w-full max-h-full w-auto h-auto block">
+                                                    class="w-20 h-20 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
+                                                    <span class="text-gray-400 text-[10px]">No Log</span>
                                                 </div>
-                                            </button>
-                                        @else
-                                            <div
-                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
-                                                <span class="text-gray-400 text-[10px]">No Photo</span>
-                                            </div>
-                                        @endif
-                                        <span class="text-gray-700 text-xs mt-1">
-                                            {{ $r->break_out_at ? \Carbon\Carbon::parse($r->break_out_at)->format('h:i A') : '—' }}
-                                        </span>
-                                    </div>
-                                </td>
+                                            @endif
+                                            <span class="font-bold text-gray-800 text-[11px] mt-1">
+                                                {{ $data['time'] ? \Carbon\Carbon::parse($data['time'])->format('h:i A') : '—' }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                @endforeach
 
-                                {{-- Break In Cell --}}
-                                <td class="px-4 py-3 min-w-[120px]">
-                                    <div class="flex flex-col items-center justify-center gap-1">
-                                        @if ($r->photo_break_in)
-                                            <button
-                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_break_in) }}', 'Break In - {{ $r->employee->full_name }}')"
-                                                class="transition hover:scale-105">
-                                                <div
-                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
-                                                    <img src="{{ asset('storage/' . $r->photo_break_in) }}"
-                                                        alt="BI"
-                                                        class="max-w-full max-h-full w-auto h-auto block">
-                                                </div>
-                                            </button>
-                                        @else
-                                            <div
-                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
-                                                <span class="text-gray-400 text-[10px]">No Photo</span>
-                                            </div>
-                                        @endif
-                                        <span class="text-gray-700 text-xs mt-1">
-                                            {{ $r->break_in_at ? \Carbon\Carbon::parse($r->break_in_at)->format('h:i A') : '—' }}
-                                        </span>
-                                    </div>
-                                </td>
-
-                                {{-- Time Out Cell --}}
-                                <td class="px-4 py-3 min-w-[120px]">
-                                    <div class="flex flex-col items-center justify-center gap-1">
-                                        @if ($r->photo_out)
-                                            <button
-                                                onclick="viewPhoto('{{ asset('storage/' . $r->photo_out) }}', 'Time Out - {{ $r->employee->full_name }}')"
-                                                class="transition hover:scale-105">
-                                                <div
-                                                    class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg border border-gray-200 overflow-hidden flex items-center justify-center">
-                                                    <img src="{{ asset('storage/' . $r->photo_out) }}" alt="Out"
-                                                        class="max-w-full max-h-full w-auto h-auto block">
-                                                </div>
-                                            </button>
-                                        @else
-                                            <div
-                                                class="w-24 h-24 bg-gray-50 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
-                                                <span class="text-gray-400 text-[10px]">No Photo</span>
-                                            </div>
-                                        @endif
-                                        <span class="font-bold text-gray-800 text-xs mt-1">
-                                            {{ $r->time_out_at ? \Carbon\Carbon::parse($r->time_out_at)->format('h:i A') : '—' }}
-                                        </span>
-                                    </div>
-                                </td>
-
-                                <td class="px-4 py-3 text-xs text-gray-600">
-                                    {{ $r->remarks ?? '' }}
+                                <td class="px-4 py-3 text-xs text-gray-600 italic">
+                                    {{ $r->remarks ?? 'No remarks' }}
                                 </td>
 
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    @if ($r->employee)
-                                        <button type="button"
-                                            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-900 transition"
-                                            onclick="openDtrModal('{{ route('time.print_dtr', ['employee_id' => $r->employee->id, 'month' => $month]) }}', '{{ addslashes($r->employee->full_name) }}')">
-                                            Print DTR
-                                        </button>
-                                    @else
-                                        —
-                                    @endif
+                                    <button type="button"
+                                        class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-900 transition text-xs"
+                                        onclick="openDtrModal('{{ route('time.print_dtr', ['employee_id' => $r->employee->id, 'month' => $month]) }}', '{{ addslashes($r->employee->full_name) }}')">
+                                        DTR Form
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="px-4 py-6 text-center text-gray-500">
-                                    No records found for the selected filters.
-                                </td>
+                                <td colspan="8" class="px-4 py-12 text-center text-gray-400 italic">No attendance
+                                    records found for the current selection.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
-            <div class="px-4 py-4">
+            <div class="px-4 py-4 bg-gray-50 border-t border-gray-200">
                 {{ $records->appends(request()->query())->links() }}
             </div>
         </div>
     </div>
 
-    {{-- PHOTO PREVIEW MODAL --}}
-    <div id="photoModal" class="fixed inset-0 hidden z-[60] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" onclick="closePhotoModal()"></div>
+    {{-- 1. DELETE CONFIRMATION MODAL --}}
+    <div id="deleteModal" class="fixed inset-0 hidden z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900">Confirm Deletion</h3>
+            <p class="text-gray-500 text-sm mt-2">
+                Are you sure you want to clear the <span id="delLogLabel" class="font-bold text-red-600"></span> for
+                <br>
+                <span id="delEmpName" class="font-semibold text-gray-800"></span>?
+            </p>
+
+            <form id="deleteForm" method="POST" >
+                @csrf
+                <input type="hidden" name="type" id="deleteType">
+                <div class="mt-6 flex flex-col gap-2">
+                    <button type="submit"
+                        class="w-full py-3 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition">
+                        Clear Record
+                    </button>
+                    <button type="button" onclick="closeDeleteModal()"
+                        class="w-full py-3 rounded-xl bg-gray-100 text-gray-700 font-semibold hover:bg-gray-200 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- 2. PHOTO PREVIEW MODAL --}}
+    <div id="photoModal" class="fixed inset-0 hidden z-[80] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closePhotoModal()"></div>
         <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
-            <div class="p-4 border-b flex justify-between items-center">
-                <h3 id="photoModalTitle" class="font-bold text-gray-800">Biometric Verification</h3>
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 id="photoModalTitle" class="font-bold text-gray-800 text-sm">Biometric Verification</h3>
                 <button onclick="closePhotoModal()"
                     class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
             </div>
-            <div class="p-6 flex justify-center bg-gray-50">
+            <div class="p-6 flex justify-center bg-white">
                 <img id="photoModalImg" src=""
-                    class="rounded-lg shadow-md border-4 border-white max-w-full h-auto" alt="Biometric Capture">
+                    class="rounded-lg shadow-md border border-gray-100 max-w-full h-auto">
             </div>
         </div>
     </div>
 
-    {{-- ✅ PRINT MODAL --}}
+    {{-- 3. PRINT MODAL (CSC Form 48) --}}
     <div id="dtrModal" class="fixed inset-0 hidden z-50">
         <div class="absolute inset-0 bg-black/50" onclick="closeDtrModal()"></div>
-
         <div class="relative min-h-full flex items-center justify-center p-4">
             <div class="w-full max-w-6xl bg-white rounded-2xl shadow-lg overflow-hidden">
-                {{-- Header --}}
-                <div class="p-4 border-b border-gray-200 flex items-center justify-between gap-3">
+                <div class="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
                     <div>
-                        <div class="text-lg font-extrabold text-gray-900">Print DTR (CSC Form 48)</div>
-                        <div id="dtrEmpName" class="text-sm text-gray-600">—</div>
+                        <div class="text-lg font-extrabold text-gray-900">CSC Form 48 Preview</div>
+                        <div id="dtrEmpNameText" class="text-xs text-indigo-600 font-bold uppercase tracking-wider">—
+                        </div>
                     </div>
-
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="printDtrIframe()"
-                            class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
+                            class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-md transition text-sm">
                             Print
                         </button>
-
                         <button type="button" onclick="closeDtrModal()"
-                            class="inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 transition font-semibold">
+                            class="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 font-bold text-gray-700 transition text-sm">
                             Close
                         </button>
                     </div>
                 </div>
-
-                {{-- Body --}}
                 <div class="p-0">
                     <iframe id="dtrIframe" src="" class="w-full" style="height: 75vh;"
                         frameborder="0"></iframe>
@@ -315,63 +276,71 @@
     </div>
 
     <script>
-        function openDtrModal(url, empName) {
-            const modal = document.getElementById('dtrModal');
-            const iframe = document.getElementById('dtrIframe');
-            const nameEl = document.getElementById('dtrEmpName');
+        // Delete Functionality
+        function confirmDeleteRecord(id, type, label, empName) {
+            const modal = document.getElementById('deleteModal');
+            const form = document.getElementById('deleteForm');
+            const labelSpan = document.getElementById('delLogLabel');
+            const nameSpan = document.getElementById('delEmpName');
+            const typeInput = document.getElementById('deleteType');
 
-            nameEl.textContent = empName || 'Employee';
-            iframe.src = url;
+            
+            form.action = `/time/report/delete/${id}`;
+            typeInput.value = type;
+            labelSpan.textContent = label;
+            nameSpan.textContent = empName;
+
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
 
-        function closeDtrModal() {
-            const modal = document.getElementById('dtrModal');
-            const iframe = document.getElementById('dtrIframe');
-
-            modal.classList.add('hidden');
-            iframe.src = '';
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
             document.body.style.overflow = '';
         }
 
-        function printDtrIframe() {
-            const iframe = document.getElementById('dtrIframe');
-            if (!iframe || !iframe.contentWindow) return;
-
-            iframe.contentWindow.focus();
-            iframe.contentWindow.print();
-        }
-
-        // ESC to close
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('dtrModal');
-                if (modal && !modal.classList.contains('hidden')) closeDtrModal();
-            }
-        });
-
+        // Photo Preview Functionality
         function viewPhoto(url, title) {
             const modal = document.getElementById('photoModal');
-            const img = document.getElementById('photoModalImg');
-            const titleEl = document.getElementById('photoModalTitle');
-
-            img.src = url;
-            titleEl.textContent = title;
+            document.getElementById('photoModalImg').src = url;
+            document.getElementById('photoModalTitle').textContent = title;
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
 
         function closePhotoModal() {
-            const modal = document.getElementById('photoModal');
-            modal.classList.add('hidden');
+            document.getElementById('photoModal').classList.add('hidden');
             document.body.style.overflow = '';
         }
 
+        // DTR Modal Functionality
+        function openDtrModal(url, empName) {
+            document.getElementById('dtrEmpNameText').textContent = empName;
+            document.getElementById('dtrIframe').src = url;
+            document.getElementById('dtrModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDtrModal() {
+            document.getElementById('dtrModal').classList.add('hidden');
+            document.getElementById('dtrIframe').src = '';
+            document.body.style.overflow = '';
+        }
+
+        function printDtrIframe() {
+            const iframe = document.getElementById('dtrIframe');
+            if (iframe?.contentWindow) {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+            }
+        }
+
+        // Global Escape Key Listener
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeDtrModal();
                 closePhotoModal();
+                closeDeleteModal();
             }
         });
     </script>

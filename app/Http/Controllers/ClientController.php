@@ -84,9 +84,7 @@ class ClientController extends Controller
         }
     }
 
-    /**
-     * Print DTR function for Clients
-     */
+
     public function timePrintDtr(Request $request)
     {
         $tz = config('app.timezone', 'Asia/Manila');
@@ -96,11 +94,9 @@ class ClientController extends Controller
             'month' => 'required|date_format:Y-m',
         ]);
 
-        // Security: Get current client office
         $clientId = session('client_id');
         $client = Client::findOrFail($clientId);
 
-        // Fetch employee but only if they belong to this client's office
         $employee = Employee::where('id', $request->employee_id)
             ->where('office_name', $client->office)
             ->firstOrFail();
@@ -113,7 +109,7 @@ class ClientController extends Controller
             ->whereBetween('log_date', [$start->toDateString(), $end->toDateString()])
             ->get()
             ->keyBy(function ($r) {
-                return Carbon::parse($r->log_date)->format('j'); 
+                return Carbon::parse($r->log_date)->format('j');
             });
 
         $days = [];
@@ -134,7 +130,8 @@ class ClientController extends Controller
             }
 
             $fmt = function ($dt) use ($tz) {
-                if (!$dt) return '';
+                if (!$dt)
+                    return '';
                 return Carbon::parse($dt)->timezone($tz)->format('h:i A');
             };
 
@@ -153,5 +150,24 @@ class ClientController extends Controller
         $monthLabel = $start->format('F Y');
 
         return view('client.time-print-dtr', compact('employee', 'month', 'monthLabel', 'days'));
+    }
+
+
+    public function deleteTimeRecord(Request $request, $id)
+    {
+        $record = TimeAttendance::findOrFail($id);
+        $type = $request->input('type');
+
+        if ($type == 'in') {
+            $record->update(['time_in_at' => null, 'photo_in' => null, 'is_late' => false]);
+        } elseif ($type == 'break_out') {
+            $record->update(['break_out_at' => null, 'photo_break_out' => null]);
+        } elseif ($type == 'break_in') {
+            $record->update(['break_in_at' => null, 'photo_break_in' => null, 'is_late_break_in' => false]);
+        } elseif ($type == 'out') {
+            $record->update(['time_out_at' => null, 'photo_out' => null, 'is_undertime' => false]);
+        }
+
+        return back()->with('success', 'Record cleared successfully.');
     }
 }

@@ -39,8 +39,10 @@
                         </button>
                         <div x-show="open" @click.away="open = false"
                             class="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg z-50 py-1">
-                            <a href="/client" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login as Client</a>
-                            <a href="/login" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login as Admin</a>
+                            <a href="/client" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login as
+                                Client</a>
+                            <a href="/login" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login as
+                                Admin</a>
                         </div>
                     </div>
                 </div>
@@ -59,6 +61,21 @@
                 class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 transition text-sm font-bold shadow-sm text-gray-700">
                 📷 Test Camera System
             </button>
+        </div>
+
+        {{-- RESULT MODAL --}}
+        <div id="resultModal"
+            class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-md">
+            <div id="modalContainer"
+                class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md mx-4 text-center border-t-8 transition-all scale-95 opacity-0">
+                <div id="modalIcon" class="mb-4 flex justify-center"></div>
+                <h3 id="resultTitle" class="text-2xl font-black uppercase mb-2"></h3>
+                <p id="resultMessage" class="text-gray-600 font-bold mb-8"></p>
+                <button id="closeResultBtn"
+                    class="w-full py-4 bg-gray-100 hover:bg-gray-200 text-gray-800 font-black rounded-2xl transition uppercase tracking-widest text-sm">
+                    Close (<span id="resultTimer">5</span>s)
+                </button>
+            </div>
         </div>
 
         <div id="toast" class="hidden mb-6 rounded-2xl border p-5 text-sm font-bold shadow-sm transition-all"></div>
@@ -131,7 +148,8 @@
                     --
                 </div>
             </div>
-            <div id="dateDisplay" class="text-lg md:text-xl font-bold text-indigo-600 uppercase tracking-[0.2em] mt-4">
+            <div id="dateDisplay"
+                class="text-lg md:text-xl font-bold text-indigo-600 uppercase tracking-[0.2em] mt-4">
                 MARCH 31, 2026
             </div>
         </div>
@@ -139,7 +157,8 @@
 
 
 
-    <div id="faceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div id="faceModal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
         <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-xl mx-4">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-black uppercase text-gray-800">Biometric Scan</h3>
@@ -200,6 +219,15 @@
             // const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
             const input = document.getElementById('employee_code');
             const toast = document.getElementById('toast');
+
+            const resultModal = document.getElementById('resultModal');
+            const modalContainer = document.getElementById('modalContainer');
+            const modalIcon = document.getElementById('modalIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultTimer = document.getElementById('resultTimer');
+            const closeResultBtn = document.getElementById('closeResultBtn');
+
             const faceModal = document.getElementById('faceModal');
             const video = document.getElementById('video');
             const faceStatus = document.getElementById('faceStatus');
@@ -211,6 +239,7 @@
             let selectedAction = 'TIME_IN';
             let stream = null;
             let isTestMode = false;
+            let resultTimerInterval = null;
 
             // Face Recognition Models Disabled (Restored reference)
             /*
@@ -385,14 +414,59 @@
                 }
             }
 
+            closeResultBtn.onclick = () => {
+                resultModal.classList.add('hidden');
+                modalContainer.classList.remove('scale-100', 'opacity-100');
+                modalContainer.classList.add('scale-95', 'opacity-0');
+                if (resultTimerInterval) clearInterval(resultTimerInterval);
+                input.focus();
+            };
+
             function showToast(type, msg) {
-                let bgColor = 'bg-red-50 text-red-800 border-red-200';
-                if (type === 'success') bgColor = 'bg-green-50 text-green-800 border-green-200';
-                if (type === 'warning') bgColor = 'bg-yellow-50 text-yellow-800 border-yellow-200';
-                toast.className =
-                    `mb-6 rounded-xl border p-4 text-sm font-bold block transition-all ${bgColor}`;
-                toast.textContent = msg;
-                setTimeout(() => toast.classList.add('hidden'), 5000);
+                if (resultTimerInterval) clearInterval(resultTimerInterval);
+
+                // Styling based on type
+                let borderColor = 'border-red-500';
+                let titleText = 'Error Occurred';
+                let titleColor = 'text-red-600';
+                let icon =
+                    `<div class="bg-red-100 p-4 rounded-full"><svg class="w-12 h-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg></div>`;
+
+                if (type === 'success') {
+                    borderColor = 'border-green-500';
+                    titleText = 'Log Successful';
+                    titleColor = 'text-green-600';
+                    icon =
+                        `<div class="bg-green-100 p-4 rounded-full"><svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>`;
+                } else if (type === 'warning') {
+                    borderColor = 'border-yellow-500';
+                    titleText = 'Notice';
+                    titleColor = 'text-yellow-600';
+                    icon =
+                        `<div class="bg-yellow-100 p-4 rounded-full"><svg class="w-12 h-12 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></div>`;
+                }
+
+                // Apply styles to Modal
+                modalContainer.className =
+                    `bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md mx-4 text-center border-t-8 transition-all scale-100 opacity-100 ${borderColor}`;
+                resultTitle.className = `text-2xl font-black uppercase mb-2 ${titleColor}`;
+                resultTitle.textContent = titleText;
+                resultMessage.textContent = msg;
+                modalIcon.innerHTML = icon;
+
+                resultModal.classList.remove('hidden');
+
+                // Start 5s countdown
+                let timeLeft = 5;
+                resultTimer.textContent = timeLeft;
+
+                resultTimerInterval = setInterval(() => {
+                    timeLeft--;
+                    resultTimer.textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        closeResultBtn.click();
+                    }
+                }, 1000);
             }
         });
     </script>

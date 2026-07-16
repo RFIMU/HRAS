@@ -660,4 +660,24 @@ class AttendanceController extends Controller
 
         return view('attendance.time_print_dtr', compact('employee', 'month', 'monthLabel', 'days'));
     }
+
+
+    public function deleteTimeRecord(Request $request, $id)
+    {
+       
+        $record = TimeAttendance::findOrFail($id);
+        $type = $request->input('type');
+
+        if ($type == 'in') {
+            $record->update(['time_in_at' => null, 'photo_in' => null, 'is_late' => false]);
+        } elseif ($type == 'break_out') {
+            $record->update(['break_out_at' => null, 'photo_break_out' => null]);
+        } elseif ($type == 'break_in') {
+            $record->update(['break_in_at' => null, 'photo_break_in' => null, 'is_late_break_in' => false]);
+        } elseif ($type == 'out') {
+            $record->update(['time_out_at' => null, 'photo_out' => null, 'is_undertime' => false]);
+        }
+
+        return back()->with('success', 'Record cleared successfully.');
+    }
 }
